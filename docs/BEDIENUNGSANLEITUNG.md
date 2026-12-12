@@ -177,6 +177,47 @@ Die **PRE-SCALE-LEDs 1–4 zählen die Durchläufe** des Patterns, solange es l�
 | DIN-Sync-Teiler (DIN Slave) | EDIT: **SHIFT + Step 1–6** |
 | DIN-Reset an/aus | EDIT: **SHIFT + Step 8** (bei gehaltenem SHIFT leuchtet Step 8, wenn er an ist) |
 
+## MIDI
+
+Alles auf dem eingestellten MIDI-Kanal der 880 (EDIT, gestoppt: SHIFT + I/F-VAR halten + Step 1–16).
+
+**Noten** spielen die Instrumente – auch während der Sequencer läuft. Dann klingen sie wie die Pads: sofort, wenn das aktuelle 16tel gerade gespielt hat, sonst auf dem nächsten 16tel. Gemutete Instrumente spielen trotzdem. Velocity über 64 = Accent. Ist die Aufnahme an (I/F-VAR + TAP oder SHIFT + TAP gehalten), werden die Noten aufgenommen.
+
+| Instrument | Note | General-MIDI-Note |
+|---|---|---|
+| BD | 0 | 36 (auch 35) |
+| SD | 1 | 38 (auch 40) |
+| LT / MT / HT | 2 / 3 / 4 | 41 (43) / 45 (47) / 48 (50) |
+| RS | 5 | 37 |
+| CP | 6 | 39 |
+| CB | 7 | 56 |
+| CY | 8 | 49 (auch 57) |
+| OH | 9 | 46 |
+| CH | 10 | 42 (auch 44) |
+| LC / MC / HC | 11 / 12 / 13 | 64 / 63 / 62 |
+| CL | 14 | 75 |
+| MA | 15 | 70 |
+
+**Controller (CC):**
+
+| CC | Wert | Funktion |
+|---|---|---|
+| 20–30 | ≥ 64 stumm, < 64 hörbar | Mute BD, SD, LT, MT, HT, RS, CP, CB, CY, OH, CH (Tom + Conga, RS + CL, CP + MA zusammen) |
+| 31 | ≥ 64 | alle Mutes und Solo aus |
+| 40–50 | ≥ 64 an, < 64 aus | Solo, Reihenfolge wie 20–30 (immer nur ein Solo) |
+| 60 | ≥ 64 | Fill im nächsten Takt |
+| 61–64 | ≥ 64 | Mute-Szene 1–4 abrufen (leere Szene: keine Änderung) |
+| 65 | ≥ 64 | Reload |
+| 119 | beliebig | Zustand anfragen: die 880 sendet alle Mute- und Solo-CCs |
+
+**Rückmeldung:** Ändert sich ein Mute oder Solo (am Gerät, per Mute-Szene oder per MIDI), sendet die 880 den neuen Zustand als CC 20–30 bzw. 40–50 (127 = an, 0 = aus). Ein Solo mutet alle anderen Instrumente, das wird ebenfalls gemeldet.
+
+**Sync:** MIDI Continue startet die 880 wie Start (von Step 1).
+
+**Program Change** = Bank × 16 + Pattern (12–15 in PERFORM = Fill-Pattern).
+
+---
+
 **TRIGGER OUT 1** feuert mit dem **Low Tom**, **TRIGGER OUT 2** mit der **Low Conga**. Mute, Odds und Ratchets gelten auch für die Ausgänge.
 
 ---

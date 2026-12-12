@@ -11,5 +11,8 @@ extern volatile uint16_t ui_ticks; //10 ms ticks (Timer4)
 
 void ui_init(void);
 void ui_service(void); //call once per refresh, before spi_read_write()
+/* MIDI input (called from the MIDI callbacks in the main loop) */
+void ui_midi_note(uint8_t drum, uint8_t velocity);
+void ui_midi_cc(uint8_t cc, uint8_t value);
 
 #endif

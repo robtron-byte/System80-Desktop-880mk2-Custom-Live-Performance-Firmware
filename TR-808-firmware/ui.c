@@ -34,6 +34,8 @@
 #include "mode.h"
 #include "twi_eeprom.h"
 #include "logic.h"
+#include "midi.h"
+#include "xnormidi-develop/midi.h"
 
 #define NONE 0xFF
 #define CLICK_MAX_TICKS 60 //a press shorter than 600 ms (without other keys) is a click
@@ -623,6 +625,108 @@ static void recall_scene(uint8_t n) {
 	apply_mutes(mask);
 }
 
+/* ---------- MIDI control (OMX-27) ---------- */
+static uint8_t midi_query; //CC 119: send the complete mute/solo state
+
+static void set_mute(uint8_t d, uint8_t on) {
+	drum_hit[d].muted = on;
+	uint8_t p = mute_partner(d);
+	if (p != 0xFF) drum_hit[p].muted = on;
+	for (uint8_t i = BD; i <= MA; i++) drum_hit[i].solo = 0;
+}
+
+/* note on (drum 0..15): stopped = play now; running = like the pads (now or on the next 16th);
+ * recording (I/F-VAR + TAP or SHIFT + TAP held) = recorded like the instrument keys */
+void ui_midi_note(uint8_t d, uint8_t velocity) {
+	if (!sequencer.START) {
+		trigger_drum(d, velocity);
+		return;
+	}
+	if (sequencer.recording || rec_hold()) {
+		live_hit(d);
+		if (velocity > 64) {
+			uint8_t part, step;
+			locate_hit(&part, &step);
+			write_hit(part, step, AC);
+		}
+		return;
+	}
+	uint8_t part, step;
+	if (locate_hit(&part, &step) == TAP_CURRENT_SOUNDED) {
+		trigger_drum(d, velocity);
+	} else {
+		pad_once_mask |= (1u << d);
+		if (velocity > 64) pad_once_accent = 1;
+	}
+}
+
+void ui_midi_cc(uint8_t cc, uint8_t value) {
+	uint8_t arg;
+	uint8_t on = value >= 64;
+	switch (midi_cc_func(cc, &arg)) {
+		case CCF_MUTE:
+			set_mute(arg, on);
+			break;
+		case CCF_UNMUTE_ALL:
+			if (on) unmute_all();
+			break;
+		case CCF_SOLO:
+			if (on) {
+				if (!drum_hit[arg].solo) solo_toggle(arg);
+			} else if (drum_hit[arg].solo) {
+				unmute_all();
+			}
+			break;
+		case CCF_FILL:
+			if (on && sequencer.START) flag.fill = 1;
+			break;
+		case CCF_SCENE:
+			if (on) recall_scene(arg);
+			break;
+		case CCF_RELOAD:
+			if (on) do_reload();
+			break;
+		case CCF_QUERY:
+			midi_query = 1;
+			break;
+	}
+}
+
+/* MIDI out: mute (CC 20-30) and solo (CC 40-50) of BD..CH whenever they change, everything on CC 119.
+ * At most 4 messages per 10 ms, so the 64 byte output queue never overflows (MIDI clock shares it). */
+static void midi_feedback(void) {
+	static uint16_t sent_mute, sent_solo, force_mute, force_solo;
+	uint16_t mute = 0, solo = 0;
+	for (uint8_t i = BD; i <= CH; i++) {
+		if (drum_hit[i].muted) mute |= (1u << i);
+		if (drum_hit[i].solo) solo |= (1u << i);
+	}
+	if (midi_query) {
+		force_mute = force_solo = 0x07FF;
+		midi_query = 0;
+	}
+	static uint16_t last_t;
+	if (now_t == last_t) return; //one batch per 10 ms tick: 12 bytes, well below what MIDI sends in that time
+	last_t = now_t;
+	uint16_t dm = (mute ^ sent_mute) | force_mute, ds = (solo ^ sent_solo) | force_solo;
+	uint8_t budget = 4;
+	for (uint8_t i = BD; i <= CH && budget; i++) {
+		uint16_t bit = 1u << i;
+		if (dm & bit) {
+			midi_send_cc(&midi_device, sequencer.midi_channel, 20 + i, (mute & bit) ? 127 : 0);
+			sent_mute = (sent_mute & ~bit) | (mute & bit);
+			force_mute &= ~bit;
+			budget--;
+		}
+		if ((ds & bit) && budget) {
+			midi_send_cc(&midi_device, sequencer.midi_channel, 40 + i, (solo & bit) ? 127 : 0);
+			sent_solo = (sent_solo & ~bit) | (solo & bit);
+			force_solo &= ~bit;
+			budget--;
+		}
+	}
+}
+
 /* make sure the stored version of the current pattern is up to date before it is copied */
 static void flush_current(void) {
 	if (fill_no_save) { //RAM holds overwritten fill content: never store it
@@ -1149,6 +1253,7 @@ void ui_service(void) {
 	}
 	scene_service();
 	update_pads();
+	midi_feedback();
 	handle_clicks();
 	if (press(IF_VAR_SW)) {} //handled as modifier / click
 	if (press(WRITE_SW)) {

@@ -32,6 +32,10 @@ Rückweg jederzeit: [Original-Firmware aufspielen](UPDATE-ANLEITUNG.md#wenn-etwa
 - [ ] D3 Step-Loop: ein Step gehalten wiederholt 16tel, mehrere laufen nacheinander, Loslassen läuft nahtlos weiter.
 - [ ] D4 TAP spielt ein Fill (Fill-Pattern 13–16 vorher in EDIT gewählt/programmiert; beim Bearbeiten blinkt dessen Step).
 - [ ] D5 Pattern-Kette: Pattern halten + zweites drücken.
+- [ ] M1 MIDI (Kanal passend einstellen): Noten 0–15 und GM-Noten (z. B. 36 = BD, 38 = SD, 42 = CH) spielen bei Stop und bei laufendem Sequencer im Takt; Velocity > 64 = Accent; bei Aufnahme landen sie im Pattern.
+- [ ] M2 CC 20–30 mutet/entmutet (Tom + Conga zusammen), CC 31 hebt alle auf, CC 40–50 Solo an/aus, CC 60 Fill, CC 61–64 Szenen, CC 65 Reload.
+- [ ] M3 MIDI-Monitor am MIDI-Out: Mute/Solo am Gerät ändern → CC 20–30 / 40–50 kommen einmal; CC 119 senden → alle 22 CCs kommen; MIDI-Clock bleibt dabei stabil.
+- [ ] M4 Als MIDI-Slave: Continue vom Master startet die 880.
 - [ ] D6 Mute-Szenen wechseln sofort beim Drücken (auch nach Aus/Ein). Leere Szene 1 s halten speichert die aktuellen Mutes; gespeicherte Szene halten + muten ändert sie; halten ohne Änderung speichert nichts; CLEAR + Szene löscht. CLEAR + Szene löscht sie. SHIFT + Step 13–16 wählt den Fill-In.
 - [ ] D7 Kopieren (SHIFT + Quelle, SHIFT + Ziel) und Löschen (CLEAR + Pattern 2×).
 - [ ] D8 Toms (I/F-VAR + 4/5/6), Congas (SHIFT + 4/5/6).

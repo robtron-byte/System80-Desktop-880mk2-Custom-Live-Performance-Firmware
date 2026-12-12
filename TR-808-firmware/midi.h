@@ -22,6 +22,7 @@ void note_on_event(MidiDevice * device, uint8_t channel, uint8_t note, uint8_t v
 void note_off_event(MidiDevice * device, uint8_t channel, uint8_t note, uint8_t velocity);
 void real_time_event(MidiDevice * device, uint8_t real_time_byte);
 void program_change_event(MidiDevice * device, uint8_t channel, uint8_t program_num);
+void cc_event(MidiDevice * device, uint8_t status, uint8_t num, uint8_t value);
 
 void setup_midi_usart(void);
 

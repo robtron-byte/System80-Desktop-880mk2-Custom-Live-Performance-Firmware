@@ -95,4 +95,21 @@ uint8_t odds_play(uint8_t odds, uint8_t pass);
 /* ppqn tick (0..divider-1) of the k-th ratchet hit (k = 1..n-1) */
 uint8_t ratchet_tick(uint8_t divider, uint8_t n, uint8_t k);
 
+/* ---------- MIDI (OMX-27 control) ---------- */
+/* drum index (0 = BD .. 15 = MA) for a MIDI note: 0-15 direct, plus General MIDI drum notes; 0xFF = none */
+uint8_t midi_note_drum(uint8_t note);
+enum midi_cc_func {
+	CCF_NONE,
+	CCF_MUTE,       /* arg = drum BD..CH, value >= 64 muted */
+	CCF_UNMUTE_ALL,
+	CCF_SOLO,       /* arg = drum BD..CH, value >= 64 on */
+	CCF_FILL,
+	CCF_SCENE,      /* arg = scene 0..3 */
+	CCF_RELOAD,
+	CCF_QUERY
+};
+uint8_t midi_cc_func(uint8_t cc, uint8_t *arg);
+/* voice that is muted together with this one (tom/conga, RS/CL, CP/MA), 0xFF = none */
+uint8_t mute_partner(uint8_t drum);
+
 #endif

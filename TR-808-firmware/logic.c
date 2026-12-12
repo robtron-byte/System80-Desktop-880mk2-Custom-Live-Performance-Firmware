@@ -260,6 +260,50 @@ void attr_step_masks(const struct attr_block *a, uint8_t part, uint8_t var, uint
 	}
 }
 
+/* ---------- MIDI ---------- */
+/* no lookup table: on the AVR it would be copied into RAM */
+__attribute__((optimize("no-tree-switch-conversion")))
+uint8_t midi_note_drum(uint8_t note) {
+	if (note < 16) return note;
+	switch (note) {
+		case 35: case 36: return 0;  /* BD */
+		case 38: case 40: return 1;  /* SD */
+		case 41: case 43: return 2;  /* LT */
+		case 45: case 47: return 3;  /* MT */
+		case 48: case 50: return 4;  /* HT */
+		case 37: return 5;           /* RS */
+		case 39: return 6;           /* CP */
+		case 56: return 7;           /* CB */
+		case 49: case 57: return 8;  /* CY */
+		case 46: return 9;           /* OH */
+		case 42: case 44: return 10; /* CH */
+		case 64: return 11;          /* LC */
+		case 63: return 12;          /* MC */
+		case 62: return 13;          /* HC */
+		case 75: return 14;          /* CL */
+		case 70: return 15;          /* MA */
+		default: return 0xFF;
+	}
+}
+
+uint8_t midi_cc_func(uint8_t cc, uint8_t *arg) {
+	*arg = 0;
+	if (cc >= 20 && cc <= 30) { *arg = cc - 20; return CCF_MUTE; }
+	if (cc == 31) return CCF_UNMUTE_ALL;
+	if (cc >= 40 && cc <= 50) { *arg = cc - 40; return CCF_SOLO; }
+	if (cc == 60) return CCF_FILL;
+	if (cc >= 61 && cc <= 64) { *arg = cc - 61; return CCF_SCENE; }
+	if (cc == 65) return CCF_RELOAD;
+	if (cc == 119) return CCF_QUERY;
+	return CCF_NONE;
+}
+
+uint8_t mute_partner(uint8_t drum) {
+	if (drum >= 2 && drum <= 6) return drum + 9;   /* LT/MT/HT/RS/CP -> LC/MC/HC/CL/MA */
+	if (drum >= 11 && drum <= 15) return drum - 9;
+	return 0xFF;
+}
+
 uint8_t odds_play(uint8_t odds, uint8_t pass) {
 	if (odds <= 1) return 1;
 	return (pass % odds) == 0;

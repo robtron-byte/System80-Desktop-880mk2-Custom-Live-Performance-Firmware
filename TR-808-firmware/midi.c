@@ -11,6 +11,8 @@
 #include "hardware.h"
 #include "clock.h"
 #include "sequencer.h"
+#include "logic.h"
+#include "ui.h"
 
 
 #include "xnormidi-develop/midi.h"
@@ -46,18 +48,18 @@ void note_on_event(MidiDevice * device, uint8_t channel, uint8_t note, uint8_t v
 	
 	//if ((sequencer.clock_mode != MIDI_MASTER) || sequencer.START) return;
 	
-	if (sequencer.START) return; //you don't be receiving no midi notes when you sequencing, yo. don't interrupt me, I'm busy.
-	
-	if (note < 16) { //TODO: implement MIDI learn function to dynamically map notes to drum hits, or maybe just have an offset that allows first note of 16 to be set
-		
-		trigger_drum(note, velocity);
-		
-	}
+	uint8_t d = midi_note_drum(note); //0-15 and General MIDI drum notes
+	if (d != 0xFF) ui_midi_note(d, velocity); //also while the sequencer runs (like the PERFORM pads)
 
 	
 }
 
 void note_off_event(MidiDevice * device, uint8_t status, uint8_t note, uint8_t velocity) {}
+
+void cc_event(MidiDevice * device, uint8_t status, uint8_t num, uint8_t value) {
+	if (sequencer.midi_channel != (status & MIDI_CHANMASK)) return;
+	ui_midi_cc(num, value);
+}
 	
 void program_change_event(MidiDevice * device, uint8_t channel, uint8_t program_num) {
 	//filter MIDI channel
@@ -88,6 +90,7 @@ void real_time_event(MidiDevice * device, uint8_t real_time_byte) {
 		break;
 		
 		case MIDI_START:
+		case MIDI_CONTINUE: //treated like START (restarts from step 1)
 			sequencer.START = 1;
 			process_start();
 

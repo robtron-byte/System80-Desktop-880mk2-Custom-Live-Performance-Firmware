@@ -242,6 +242,36 @@ void test_ratchet_ticks(void) {
 	}
 }
 
+void test_midi_mapping(void) {
+	TEST_ASSERT_EQUAL_UINT8(0, midi_note_drum(0));
+	TEST_ASSERT_EQUAL_UINT8(15, midi_note_drum(15));
+	TEST_ASSERT_EQUAL_UINT8(0, midi_note_drum(36));
+	TEST_ASSERT_EQUAL_UINT8(0, midi_note_drum(35));
+	TEST_ASSERT_EQUAL_UINT8(1, midi_note_drum(40));
+	TEST_ASSERT_EQUAL_UINT8(5, midi_note_drum(37));
+	TEST_ASSERT_EQUAL_UINT8(10, midi_note_drum(44));
+	TEST_ASSERT_EQUAL_UINT8(13, midi_note_drum(62));
+	TEST_ASSERT_EQUAL_UINT8(15, midi_note_drum(70));
+	TEST_ASSERT_EQUAL_UINT8(0xFF, midi_note_drum(16));
+	TEST_ASSERT_EQUAL_UINT8(0xFF, midi_note_drum(60));
+	uint8_t a;
+	TEST_ASSERT_EQUAL_UINT8(CCF_MUTE, midi_cc_func(20, &a)); TEST_ASSERT_EQUAL_UINT8(0, a);
+	TEST_ASSERT_EQUAL_UINT8(CCF_MUTE, midi_cc_func(30, &a)); TEST_ASSERT_EQUAL_UINT8(10, a);
+	TEST_ASSERT_EQUAL_UINT8(CCF_UNMUTE_ALL, midi_cc_func(31, &a));
+	TEST_ASSERT_EQUAL_UINT8(CCF_SOLO, midi_cc_func(45, &a)); TEST_ASSERT_EQUAL_UINT8(5, a);
+	TEST_ASSERT_EQUAL_UINT8(CCF_FILL, midi_cc_func(60, &a));
+	TEST_ASSERT_EQUAL_UINT8(CCF_SCENE, midi_cc_func(64, &a)); TEST_ASSERT_EQUAL_UINT8(3, a);
+	TEST_ASSERT_EQUAL_UINT8(CCF_RELOAD, midi_cc_func(65, &a));
+	TEST_ASSERT_EQUAL_UINT8(CCF_QUERY, midi_cc_func(119, &a));
+	TEST_ASSERT_EQUAL_UINT8(CCF_NONE, midi_cc_func(32, &a));
+	TEST_ASSERT_EQUAL_UINT8(CCF_NONE, midi_cc_func(51, &a));
+	TEST_ASSERT_EQUAL_UINT8(11, mute_partner(2));
+	TEST_ASSERT_EQUAL_UINT8(15, mute_partner(6));
+	TEST_ASSERT_EQUAL_UINT8(6, mute_partner(15));
+	TEST_ASSERT_EQUAL_UINT8(0xFF, mute_partner(0));
+	TEST_ASSERT_EQUAL_UINT8(0xFF, mute_partner(7));
+}
+
 int main(void) {
 	UNITY_BEGIN();
 	RUN_TEST(test_tap_rounding_all_prescales);
@@ -254,6 +284,7 @@ int main(void) {
 	RUN_TEST(test_attr_set_get_remove);
 	RUN_TEST(test_attr_full_list);
 	RUN_TEST(test_attr_remove_inst_and_part);
+	RUN_TEST(test_midi_mapping);
 	RUN_TEST(test_attr_copy_part);
 	RUN_TEST(test_attr_validate_and_direction);
 	RUN_TEST(test_attr_copy_var);

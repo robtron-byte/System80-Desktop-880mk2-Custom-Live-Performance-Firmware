@@ -101,6 +101,22 @@ Key names used below:
   - Hits are rounded to the nearest 16th.
   - SHIFT + TAP without playing anything is a reload.
 
+### MIDI
+- **Notes play while the sequencer runs**, like the pads: immediately if the current 16th has just played, otherwise on the next 16th.
+  - Muted voices play too. Velocity > 64 = accent.
+  - While recording, notes are recorded.
+- **General MIDI drum notes** in addition to notes 0–15: BD 36/35, SD 38/40, LT 41/43, MT 45/47, HT 48/50, RS 37, CP 39, CB 56, CY 49/57, OH 46, CH 42/44, LC 64, MC 63, HC 62, CL 75, MA 70.
+- **CC control** on the 880 channel:
+  - 20–30: mute BD … CH (absolute).
+  - 31: clear all mutes.
+  - 40–50: solo.
+  - 60: fill.
+  - 61–64: mute scene 1–4.
+  - 65: reload.
+  - 119: state request.
+- **Feedback on MIDI out:** every mute/solo change is sent as CC 20–30 / 40–50 (127/0), and the full state on CC 119. Rate-limited so the MIDI clock is never delayed.
+- **MIDI Continue** starts like Start.
+
 ### Display (mode LEDs)
 - 1st/2nd PART = EDIT
 - MANUAL PLAY = PERFORM

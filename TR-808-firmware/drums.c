@@ -49,6 +49,7 @@ uint16_t inst_flash_mask = 0;
 uint16_t pad_repeat_mask = 0, pad_once_mask = 0;
 uint8_t pad_accent = 0;
 uint8_t pad_record = 0;
+uint8_t pad_once_accent = 0;
 uint8_t accent_flash = 0;
 
 /* fixed trigger outputs: OUT 1 = Low Tom, OUT 2 = Low Conga (muted voices stay silent) */
@@ -152,8 +153,10 @@ void trigger_step(uint8_t part_playing) { //trigger all drums on the play step
 	}
 	if (played) any = 1;
 	ratchet_inst[0] &= played; ratchet_inst[1] &= played; ratchet_inst[2] &= played; //only voices that really play
-	uint16_t pads = (pad_repeat_mask | pad_once_mask) & ~played; //PERFORM pads (played even when muted)
+	uint16_t pads = (pad_repeat_mask | pad_once_mask) & ~played; //PERFORM pads and MIDI notes (played even when muted)
+	uint8_t pads_acc = pad_accent || pad_once_accent;
 	pad_once_mask = 0;
+	pad_once_accent = 0;
 	for (uint8_t i = BD; i <= MA; i++) {
 		if ((pads >> i) & 1) set_voice(i);
 	}
@@ -165,13 +168,13 @@ void trigger_step(uint8_t part_playing) { //trigger all drums on the play step
 		}
 		sequencer.pattern[var].part[part_playing][step] |= pads;
 		update_inst_led_mask();
-		if (pad_accent) sequencer.pattern[var].accent[part_playing] |= (1u << step);
+		if (pads_acc) sequencer.pattern[var].accent[part_playing] |= (1u << step);
 		flag.pattern_edit = 1;
 		if (part_playing == SECOND) sequencer.second_untouched = 0;
 	}
 	sequencer.skip_mask = 0;
 	ratchet_accent = 0;
-	if (((sequencer.pattern[var].accent[part_playing] >> step) & 1) || (pads && pad_accent)) {
+	if (((sequencer.pattern[var].accent[part_playing] >> step) & 1) || (pads && pads_acc)) {
 		spi_data[LATCH_8] |= 1<<ACCENT;
 		accent_flash = 1;
 		ratchet_accent = 1;
