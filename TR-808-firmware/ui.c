@@ -94,6 +94,7 @@ static uint16_t del_armed_t;
 static uint16_t prev_loop_mask = 0;
 static uint8_t tap_reload_armed, tap_fill; //PERFORM: SHIFT + TAP = reload on release unless something was recorded; fill set by this TAP press
 static uint16_t tap_arm_t;
+static uint8_t pad_conga; //PERFORM pads 4-8: 0 = LT/MT/HT/RS/CP, 1 = LC/MC/HC/CL/MA (SHIFT click in layer B)
 static uint8_t pad_inst[NUM_STEPS]; //PERFORM pads: voice of each pad (set on press, SHIFT = alternate voice)
 /* scene keys 13-16 (PERFORM: pattern layer or I/F-VAR on B):
  * press = recall right away (an empty scene changes nothing). CLEAR + scene = delete it.
@@ -291,9 +292,13 @@ static void pad_press(uint8_t k) {
 	if (rec_hold()) tap_reload_armed = 0; //recording: SHIFT + TAP is no reload
 	if (k == 0) return; //accent pad: only while held
 	uint8_t d = k - 1;
-	if (sequencer.SHIFT && !sequencer.TAP_HELD && k >= 3 && k <= 7) { //SHIFT + TAP = recording: no voice switch
-		m_shift.used = 1;
-		d += SW_DRUM_OFFSET;
+	if (k >= 3 && k <= 7) {
+		uint8_t alt = pad_conga;
+		if (sequencer.SHIFT && !sequencer.TAP_HELD) { //SHIFT + pad: the other voice (not while SHIFT + TAP records)
+			m_shift.used = 1;
+			alt ^= 1;
+		}
+		if (alt) d += SW_DRUM_OFFSET;
 	}
 	pad_inst[k] = d;
 	uint8_t vel = ((deb[4] | spi_previous_switch_data[4]) & 1) ? 127 : 0; //pad 1 held: accent
@@ -512,13 +517,7 @@ static void handle_inst_keys(void) {
 		uint8_t k = i - INST_AC_1_SW; //0 = AC (key 1) ... 11 = CH (key 12)
 		uint8_t d = k - 1; //drum index for k >= 1
 		if (perform()) {
-			if (sequencer.ALT && k >= 3 && k <= 5) { //keys 4-6: toms
-				m_alt.used = 1;
-				live_hit(d);
-			} else if (sequencer.SHIFT && k >= 3 && k <= 7) { //keys 4-8: congas, claves, maracas
-				m_shift.used = 1;
-				live_hit(d + SW_DRUM_OFFSET);
-			} else if (sequencer.CLEAR && k >= 1) {
+			if (sequencer.CLEAR && k >= 1) {
 				m_clear.used = 1;
 				solo_toggle(d);
 			} else if ((sequencer.recording || rec_hold()) && sequencer.START && scene_hold == NONE) {
@@ -1015,7 +1014,9 @@ static void handle_shift_clear(void) {
 
 static void handle_clicks(void) {
 	if (clicked(&m_shift)) {
-		if (perform() && !sequencer.pattern_layer) {
+		if (pads_active()) {
+			pad_conga ^= 1; //layer B: pads 4-8 toms <-> congas
+		} else if (perform() && !sequencer.pattern_layer) {
 			sequencer.step_layer ^= 1;
 			sequencer.loop_mask = 0;
 		}

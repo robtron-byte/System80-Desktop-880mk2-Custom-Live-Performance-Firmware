@@ -77,11 +77,10 @@ Key names used below:
   - They **mute** immediately; key 1 clears all mutes.
   - They select the instrument only in layer A with STEPS.
   - CLEAR + instrument = solo.
-  - I/F-VAR + key 4–6 plays the toms; SHIFT + key 4–8 plays congas, claves and maracas.
 - **Step loop**, TR-6S style: hold a step and it repeats in 16ths. Several held steps play in order. Releasing continues seamlessly.
 - **STEPS**: step keys set and clear steps of the selected instrument. Saved automatically.
 - **Pads** (layer B):
-  - Steps 2–12 play BD … CH. SHIFT + steps 4–8 play the alternate voices.
+  - Steps 2–12 play BD … CH. A SHIFT click switches pads 4–8 between toms/RS/CP and congas/claves/maracas; SHIFT + pad 4–8 plays the other set momentarily.
   - Holding a pad plays a **16th note repeat** in time.
   - Holding step 1 accents the hits.
   - Pads also play muted voices.

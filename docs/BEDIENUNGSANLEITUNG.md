@@ -86,8 +86,6 @@ Die Instrument-Tasten **muten immer** – in A und in B. Nur wenn I/F-VAR auf A 
 | Alle Mutes und Solo aufheben | **Instrument 1** |
 | Instrument wählen (zum Steps setzen) | A + STEPS SETZEN: **Instrument 1–12** |
 | Solo an/aus | **CLEAR halten + Instrument** |
-| Low/Mid/Hi **Tom** spielen | **I/F-VAR halten + Instrument 4 / 5 / 6** |
-| Low/Mid/Hi **Conga**, Claves, Maracas spielen | **SHIFT halten + Instrument 4 / 5 / 6 / 7 / 8** |
 
 ### Step-Tasten
 **SHIFT klicken** wechselt zwischen **LOOP** und **STEPS SETZEN** (gilt, solange I/F-VAR auf A steht; bei STEPS SETZEN wählen die Instrument-Tasten das Instrument). Beim Wechsel nach PERFORM ist LOOP aktiv.
@@ -97,8 +95,8 @@ Die Instrument-Tasten **muten immer** – in A und in B. Nur wenn I/F-VAR auf A 
 | Funktion | Tasten | Hinweis |
 |---|---|---|
 | Instrument spielen | **Step 2–12** = BD, SD, LT, MT, HT, RS, CP, CB, CY, OH, CH | Anschlagen spielt sofort bzw. auf dem nächsten 16tel. **Halten = 16tel-Wirbel im Takt.** Mehrere Pads gleichzeitig gehen. Spielt auch, wenn das Instrument gemutet ist. |
-| Congas, Claves, Maracas | **SHIFT + Step 4–8** | Tom/Conga, Rimshot/Claves und Clap/Maracas teilen sich je eine Stimme: Spielt das Pattern auf demselben 16tel das Gegenstück, klingt nur eins von beiden. |
-| Pads aufnehmen | **SHIFT + TAP halten** + Pads | Schläge und Wirbel werden ins Pattern geschrieben (siehe „Aufnahme halten“). Pad 4–8 bleiben dabei Toms/Rimshot/Clap. |
+| Congas, Claves, Maracas | **SHIFT klicken** schaltet Pad 4–8 dauerhaft zwischen Toms/Rimshot/Clap und Congas/Claves/Maracas um; **SHIFT halten + Step 4–8** spielt kurz die jeweils andere | Tom/Conga, Rimshot/Claves und Clap/Maracas teilen sich je eine Stimme: Spielt das Pattern auf demselben 16tel das Gegenstück, klingt nur eins von beiden. |
+| Pads aufnehmen | **SHIFT + TAP halten** + Pads | Schläge und Wirbel werden ins Pattern geschrieben (siehe „Aufnahme halten“). Pad 4–8 spielen dabei, was per SHIFT-Klick eingestellt ist (Toms oder Congas). |
 | Mit Accent | **Step 1 halten** + Pads | Der Accent gilt beim 808-Schaltkreis für den ganzen Schlag, also auch für Pattern-Instrumente auf diesem 16tel. |
 | Mute-Szenen | **Step 13–16** | wie in der Pattern-Ebene (abrufen, speichern, bearbeiten, CLEAR + Szene = löschen) |
 | Fill-In wählen | **SHIFT + Step 13–16** | |
@@ -132,8 +130,8 @@ An der LED **B** bei BASIC-VAR (und der PLAY-LED) siehst du, dass die Pattern-Eb
 | Funktion | Tasten | Hinweis |
 |---|---|---|
 | Aufnahme an/aus | **I/F-VAR halten + TAP** | COMPOSE-LED blinkt |
-| Aufnahme halten | **SHIFT + TAP halten** (Sequencer läuft) | Alles, was du dabei spielst, wird auf die 16tel gerundet ins Pattern geschrieben: Pads und Wirbel (I/F-VAR auf B) und die Instrument-Tasten (Taste 2–12, mit SHIFT Taste 4–8 = Congas/Claves/Maracas). Am besten erst SHIFT, dann TAP drücken. Spielst du nichts, ist es beim Loslassen ein Reload. |
-| Einspielen | **Instrument 1–12** (auch Toms/Congas wie oben) | gerundet auf den nächsten 16tel; während der Aufnahme spielen die Instrument-Tasten immer, egal welche Ebene |
+| Aufnahme halten | **SHIFT + TAP halten** (Sequencer läuft) | Alles, was du dabei spielst, wird auf die 16tel gerundet ins Pattern geschrieben: Pads und Wirbel (I/F-VAR auf B) und die Instrument-Tasten (Taste 2–12; Congas, Claves und Maracas über die Pads). Am besten erst SHIFT, dann TAP drücken. Spielst du nichts, ist es beim Loslassen ein Reload. |
+| Einspielen | **Instrument 1–12** oder die Pads | gerundet auf den nächsten 16tel; während der Aufnahme spielen die Instrument-Tasten immer, egal welche Ebene |
 
 Gespeichert wird **immer automatisch am Taktende**.
 
