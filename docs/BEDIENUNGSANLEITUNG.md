@@ -101,7 +101,7 @@ Die Instrument-Tasten **muten immer** – in A und in B. Nur wenn I/F-VAR auf A 
 | Mute-Szenen | **Step 13–16** | wie in der Pattern-Ebene (abrufen, speichern, bearbeiten, CLEAR + Szene = löschen) |
 | Fill-In wählen | **SHIFT + Step 13–16** | |
 
-Anzeige: Gehaltene Pads und gerade gespielte Instrumente leuchten. Mute-Szenen mit Inhalt leuchten, leere blitzen alle 2 Sekunden kurz auf. Mit gehaltenem SHIFT zeigt 13–16 den gewählten Fill-In. Steps setzen geht in PERFORM nur über STEPS SETZEN (I/F-VAR auf A).
+Anzeige: Gehaltene Pads und gerade gespielte Instrumente leuchten. Die **Conga-LEDs** (LC, MC, HC, CL, MA) zeigen, welche Gruppe Pad 4–8 spielt: an = Congas/Claves/Maracas, aus = Toms/Rimshot/Clap. Mute-Szenen mit Inhalt leuchten, leere blitzen alle 2 Sekunden kurz auf. Mit gehaltenem SHIFT zeigt 13–16 den gewählten Fill-In. Steps setzen geht in PERFORM nur über STEPS SETZEN (I/F-VAR auf A).
 
 | Funktion | Tasten | Hinweis |
 |---|---|---|

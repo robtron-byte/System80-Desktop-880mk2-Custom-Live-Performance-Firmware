@@ -1177,6 +1177,16 @@ static void render_steps(uint8_t blink, uint8_t fast) {
 	spi_data[LATCH_0] = m >> 8;
 }
 
+/* layer B: the conga LEDs show which voices pads 4-8 play (lit = LC/MC/HC/CL/MA).
+ * Their mute is always the same as the tom's, so nothing is lost. */
+static void render_pad_set(void) {
+	if (!pads_active()) return;
+	const uint8_t conga_leds[5] = {LC_LED, MC_LED, HC_LED, CL_LED, MA_LED};
+	for (uint8_t i = 0; i < 5; i++) {
+		if (pad_conga) turn_on(conga_leds[i]); else turn_off(conga_leds[i]);
+	}
+}
+
 static void render_insts(void) {
 	turn_off_all_inst_leds();
 	turn_off(LC_LED); turn_off(MC_LED); turn_off(HC_LED); turn_off(CL_LED); turn_off(MA_LED);
@@ -1185,6 +1195,7 @@ static void render_insts(void) {
 		for (uint8_t i = BD; i <= MA; i++) {
 			if (drum_hit[i].muted) turn_on(drum_hit[i].led_index);
 		}
+		render_pad_set();
 		return;
 	}
 	if (!(perform() && sequencer.recording)) {
@@ -1198,6 +1209,7 @@ static void render_insts(void) {
 		if (inst_flash_mask & (1u << i)) turn_on(drum_hit[i].led_index);
 	}
 	if (accent_flash) turn_on(ACCENT_1_LED);
+	render_pad_set();
 }
 
 static void render_mode_leds(uint8_t blink, uint8_t fast) {
