@@ -904,13 +904,13 @@ static void handle_step_keys(void) {
 		}
 		if (sequencer.ALT) {
 			m_alt.used = 1;
-			if (k >= BASIC_RHYTHM) { //direction
-				attr_set_direction(&pattern_attrs, k - BASIC_RHYTHM);
-				flag.pattern_edit = 1;
-			} else if (sequencer.SHIFT && !sequencer.START && IS_EDIT(sequencer.mode)) { //MIDI channel
+			if (sequencer.SHIFT && !sequencer.START && IS_EDIT(sequencer.mode)) { //MIDI channel 1-16 (checked first, so 13-16 work)
 				m_shift.used = 1;
 				sequencer.midi_channel = k;
 				recall_dirty = 1;
+			} else if (k >= BASIC_RHYTHM) { //direction
+				attr_set_direction(&pattern_attrs, k - BASIC_RHYTHM);
+				flag.pattern_edit = 1;
 			}
 			continue;
 		}
