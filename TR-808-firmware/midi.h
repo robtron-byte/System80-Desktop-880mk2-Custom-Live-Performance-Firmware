@@ -11,7 +11,7 @@
 #include <inttypes.h>
 #include "xnormidi-develop/midi_device.h"
 
-#define MIDI_OUTPUT_QUEUE_LENGTH 64 //MIDI out only sends clock and start/stop
+#define MIDI_OUTPUT_QUEUE_LENGTH 64 //MIDI out: clock, start/stop and the mute/solo feedback CCs (rate-limited)
  
 
 extern uint8_t midi_note_number;

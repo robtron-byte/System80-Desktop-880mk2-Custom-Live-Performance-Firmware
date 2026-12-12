@@ -85,6 +85,33 @@ void trigger_drum(uint8_t note, uint8_t velocity) {
 		flag.trig_finished = 0;
 }
 
+static uint16_t live_now_mask;
+static uint8_t live_now_accent;
+
+void trigger_live(uint8_t note, uint8_t velocity) {
+	if (!sequencer.START) {
+		trigger_drum(note, velocity);
+		return;
+	}
+	live_now_mask |= (1u << note);
+	if (velocity > 64) live_now_accent = 1;
+}
+
+void fire_live(void) {
+	if (!live_now_mask) return;
+	clear_all_trigs(); //like the ratchets: the step's voices have already been triggered
+	for (uint8_t i = BD; i <= MA; i++) {
+		if ((live_now_mask >> i) & 1) set_voice(i);
+	}
+	if (live_now_accent) {
+		spi_data[LATCH_8] |= (1<<ACCENT);
+		accent_flash = 1;
+	}
+	start_trigger_pulse();
+	live_now_mask = 0;
+	live_now_accent = 0;
+}
+
 void clear_all_trigs(void) {
 	spi_data[LATCH_8] = 0;
 	spi_data[LATCH_6] &= 0b11110000; //make these masks constants
@@ -153,7 +180,8 @@ void trigger_step(uint8_t part_playing) { //trigger all drums on the play step
 	}
 	if (played) any = 1;
 	ratchet_inst[0] &= played; ratchet_inst[1] &= played; ratchet_inst[2] &= played; //only voices that really play
-	uint16_t pads = (pad_repeat_mask | pad_once_mask) & ~played; //PERFORM pads and MIDI notes (played even when muted)
+	uint16_t want = pad_repeat_mask | pad_once_mask;
+	uint16_t pads = want & ~played; //PERFORM pads and MIDI notes (played even when muted)
 	uint8_t pads_acc = pad_accent || pad_once_accent;
 	pad_once_mask = 0;
 	pad_once_accent = 0;
@@ -174,7 +202,7 @@ void trigger_step(uint8_t part_playing) { //trigger all drums on the play step
 	}
 	sequencer.skip_mask = 0;
 	ratchet_accent = 0;
-	if (((sequencer.pattern[var].accent[part_playing] >> step) & 1) || (pads && pads_acc)) {
+	if (((sequencer.pattern[var].accent[part_playing] >> step) & 1) || (want && pads_acc)) {
 		spi_data[LATCH_8] |= 1<<ACCENT;
 		accent_flash = 1;
 		ratchet_accent = 1;

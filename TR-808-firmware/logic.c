@@ -262,7 +262,9 @@ void attr_step_masks(const struct attr_block *a, uint8_t part, uint8_t var, uint
 
 /* ---------- MIDI ---------- */
 /* no lookup table: on the AVR it would be copied into RAM */
+#if defined(__GNUC__) && !defined(__clang__)
 __attribute__((optimize("no-tree-switch-conversion")))
+#endif
 uint8_t midi_note_drum(uint8_t note) {
 	if (note < 16) return note;
 	switch (note) {

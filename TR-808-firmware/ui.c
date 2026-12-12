@@ -270,7 +270,7 @@ static uint8_t rec_hold(void) {
 }
 
 static void live_hit(uint8_t inst) {
-	if (inst != AC) trigger_drum(inst, 0);
+	if (inst != AC) trigger_live(inst, 0);
 	if ((sequencer.recording || rec_hold()) && sequencer.START) {
 		tap_reload_armed = 0; //recorded something: SHIFT + TAP is a recording, no reload
 		uint8_t part, step;
@@ -298,12 +298,12 @@ static void pad_press(uint8_t k) {
 	pad_inst[k] = d;
 	uint8_t vel = ((deb[4] | spi_previous_switch_data[4]) & 1) ? 127 : 0; //pad 1 held: accent
 	if (!sequencer.START) {
-		trigger_drum(d, vel);
+		trigger_live(d, vel);
 		return;
 	}
 	uint8_t part, step;
 	if (locate_hit(&part, &step) == TAP_CURRENT_SOUNDED) {
-		trigger_drum(d, vel); //the step just played: sound now, repeats from the next step
+		trigger_live(d, vel); //the step just played: sound now, repeats from the next step
 		if (rec_hold() && step <= sequencer.step_num[part]) { //recording: onto that step
 			write_hit(part, step, d);
 			if (vel) write_hit(part, step, AC);
@@ -340,7 +340,10 @@ static void update_pads(void) {
 	}
 	pad_repeat_mask = mask;
 	pad_accent = acc;
-	if (!sequencer.START) pad_once_mask = 0; //no late pad hit after a stop
+	if (!sequencer.START) { //no late pad hit after a stop
+		pad_once_mask = 0;
+		pad_once_accent = 0;
+	}
 }
 
 /* TAP in EDIT: write the selected instrument to the nearest step where the playhead is
@@ -351,7 +354,7 @@ static void tap_write(void) {
 	if (sequencer.step_num[part] > 15 || step > sequencer.step_num[part]) return;
 	write_hit(part, step, sequencer.current_inst);
 	if (d == TAP_CURRENT_SOUNDED && sequencer.current_inst != AC) {
-		trigger_drum(sequencer.current_inst, 0); //that step already played: let it sound now
+		trigger_live(sequencer.current_inst, 0); //that step already played: let it sound now
 	}
 }
 
@@ -629,6 +632,7 @@ static void recall_scene(uint8_t n) {
 static uint8_t midi_query; //CC 119: send the complete mute/solo state
 
 static void set_mute(uint8_t d, uint8_t on) {
+	if (drum_hit[d].muted == on) return; //no change: keep a solo
 	drum_hit[d].muted = on;
 	uint8_t p = mute_partner(d);
 	if (p != 0xFF) drum_hit[p].muted = on;
@@ -642,18 +646,20 @@ void ui_midi_note(uint8_t d, uint8_t velocity) {
 		trigger_drum(d, velocity);
 		return;
 	}
-	if (sequencer.recording || rec_hold()) {
-		live_hit(d);
-		if (velocity > 64) {
-			uint8_t part, step;
-			locate_hit(&part, &step);
-			write_hit(part, step, AC);
+	uint8_t part, step;
+	uint8_t where = locate_hit(&part, &step);
+	if (sequencer.recording || rec_hold()) { //recording: write it to that step (with accent), sound it now
+		tap_reload_armed = 0;
+		trigger_live(d, velocity);
+		if (step <= sequencer.step_num[part] && sequencer.step_num[part] <= 15) {
+			write_hit(part, step, d);
+			if (velocity > 64) write_hit(part, step, AC);
+			if (where != TAP_CURRENT_SOUNDED) sequencer.skip_mask |= (1u << d); //already heard now
 		}
 		return;
 	}
-	uint8_t part, step;
-	if (locate_hit(&part, &step) == TAP_CURRENT_SOUNDED) {
-		trigger_drum(d, velocity);
+	if (where == TAP_CURRENT_SOUNDED) {
+		trigger_live(d, velocity);
 	} else {
 		pad_once_mask |= (1u << d);
 		if (velocity > 64) pad_once_accent = 1;
@@ -678,7 +684,7 @@ void ui_midi_cc(uint8_t cc, uint8_t value) {
 			}
 			break;
 		case CCF_FILL:
-			if (on && sequencer.START) flag.fill = 1;
+			if (on && sequencer.START && perform()) flag.fill = 1; //like TAP: PERFORM only
 			break;
 		case CCF_SCENE:
 			if (on) recall_scene(arg);
@@ -690,6 +696,7 @@ void ui_midi_cc(uint8_t cc, uint8_t value) {
 			midi_query = 1;
 			break;
 	}
+	if (scene_hold != NONE) scene_base = mute_mask(); //MIDI changes are not edits of a held scene
 }
 
 /* MIDI out: mute (CC 20-30) and solo (CC 40-50) of BD..CH whenever they change, everything on CC 119.
@@ -1238,6 +1245,7 @@ void ui_service(void) {
 	ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
 		now_t = ui_ticks;
 	}
+	fire_live(); //MIDI notes that arrived since the last refresh
 	sample_keys();
 	track_modifiers();
 	handle_shift_clear();

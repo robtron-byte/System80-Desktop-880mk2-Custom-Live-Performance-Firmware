@@ -53,6 +53,10 @@ extern uint8_t pad_record; //SHIFT + TAP held: pad hits are written into the pat
 extern uint8_t pad_once_accent; //a pad/MIDI hit for the next step asked for accent
 extern uint8_t accent_flash;
 void trigger_drum(uint8_t note, uint8_t velocity);
+/* live hit (pads, instrument keys, MIDI): stopped = trigger_drum; running = collected and fired together by
+ * fire_live() once per refresh, without the busy wait of trigger_drum (chords, no main loop stall) */
+void trigger_live(uint8_t note, uint8_t velocity);
+void fire_live(void);
 void trigger_step(uint8_t part_playing);
 void clear_all_trigs(void);
 void service_ratchets(void);

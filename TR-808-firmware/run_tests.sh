@@ -3,6 +3,7 @@
 set -u
 CC=${CC:-gcc}
 CFLAGS="-Wall -Werror -std=c99 -fpack-struct -funsigned-char -funsigned-bitfields -fshort-enums" #same type rules as the firmware
+if $CC --version 2>/dev/null | grep -qi clang; then CFLAGS=${CFLAGS/-funsigned-bitfields /}; fi #macOS: gcc is clang, which lacks this flag
 OUT=$(mktemp -d)
 trap 'rm -rf "$OUT"' EXIT
 status=0
