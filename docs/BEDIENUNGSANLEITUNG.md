@@ -34,8 +34,8 @@ Firmware für die **System80 880 Desktop (MK2)**, die live mit einer Hand gespie
 | Alle Mutes aufheben (PERFORM) | **Instrument 1** |
 | Step-Loop (PERFORM) | **Step halten** (mehrere halten = laufen nacheinander) |
 | Fill im nächsten Takt (PERFORM) | **TAP** |
-| Live aufnehmen an/aus (PERFORM) | **I/F-VAR halten + TAP** |
-| Pattern auf den Stand beim Auswählen zurücksetzen | **SHIFT + TAP** |
+| Live aufnehmen an/aus (PERFORM) | **SHIFT + TAP** |
+| Pattern auf den Stand beim Auswählen zurücksetzen | **I/F-VAR + TAP** |
 | Ratchet / Odds eines oder mehrerer Steps (EDIT) | **Step(s) halten + TAP** / **Step(s) halten + SHIFT** |
 
 ---
@@ -51,7 +51,7 @@ Firmware für die **System80 880 Desktop (MK2)**, die live mit einer Hand gespie
 - 1st/2nd PART = EDIT
 - MANUAL PLAY = PERFORM
 - PLAY = Pattern-Ebene ist aktiv (zusätzlich leuchtet bei BASIC-VAR die LED **B** statt **A**)
-- COMPOSE = Aufnahme läuft
+- COMPOSE = Aufnahme läuft (zusätzlich blinken die LEDs A und B bei I/F-VAR abwechselnd im Beat)
 
 Der Song-Modus ist entfernt.
 
@@ -67,9 +67,9 @@ Der Song-Modus ist entfernt.
 | Variation A → AB → B | **SHIFT + BASIC-VAR** | Die A/B-LEDs bei BASIC-VAR zeigen die Variation nur, solange SHIFT gehalten wird. Sonst zeigen sie die Ebene: A = normal, B = Pattern-Ebene. |
 | Intro/Fill-Variation A/B | **I/F-VAR halten + BASIC-VAR** | |
 | Fill-Pattern wählen bzw. Pattern 13–16 bearbeiten | EDIT, Pattern-Ebene: **Step 13–16** | Solange du einen Fill bearbeitest, blinkt in der Step-Reihe sein Step (13–16). |
-| Pattern wählen bei Stop | EDIT: **Step 1–16**, PERFORM: **Step 1–12** (13–16 = Fill-Pattern) | |
+| Pattern wählen bei Stop | EDIT: nur über die Pattern-Ebene; PERFORM: **Step 1–12** (13–16 = Fill-Pattern) | In EDIT setzen die Step-Tasten auch bei Stop Steps. |
 | Abspielrichtung | **I/F-VAR halten + Step 13 / 14 / 15 / 16** | vorwärts / rückwärts / Ping-Pong / zufällig, wird mit dem Pattern gespeichert |
-| Reload | **SHIFT + TAP** (in PERFORM: beim Loslassen von TAP, wenn du dabei nichts gespielt hast) | Stand beim letzten Auswählen. Läuft der Sequencer, passiert das am Taktende. Wirkt nicht während eines Fills. |
+| Reload | **I/F-VAR halten + TAP** (EDIT und PERFORM) | Stand beim letzten Auswählen. Läuft der Sequencer, passiert das am Taktende. Wirkt nicht während eines Fills. |
 
 ---
 
@@ -95,13 +95,13 @@ Die Instrument-Tasten **muten immer** – in A und in B. Nur wenn I/F-VAR auf A 
 | Funktion | Tasten | Hinweis |
 |---|---|---|
 | Instrument spielen | **Step 2–12** = BD, SD, LT, MT, HT, RS, CP, CB, CY, OH, CH | Anschlagen spielt sofort bzw. auf dem nächsten 16tel. **Halten = 16tel-Wirbel im Takt.** Mehrere Pads gleichzeitig gehen. Spielt auch, wenn das Instrument gemutet ist. |
-| Congas, Claves, Maracas | **SHIFT klicken** schaltet Pad 4–8 dauerhaft zwischen Toms/Rimshot/Clap und Congas/Claves/Maracas um; **SHIFT halten + Step 4–8** spielt kurz die jeweils andere | Tom/Conga, Rimshot/Claves und Clap/Maracas teilen sich je eine Stimme: Spielt das Pattern auf demselben 16tel das Gegenstück, klingt nur eins von beiden. |
-| Pads aufnehmen | **SHIFT + TAP halten** + Pads | Schläge und Wirbel werden ins Pattern geschrieben (siehe „Aufnahme halten“). Pad 4–8 spielen dabei, was per SHIFT-Klick eingestellt ist (Toms oder Congas). |
+| Tom/Conga usw. umschalten | **SHIFT halten + Instrument-Taste 4 / 5 / 6 / 7 / 8** schaltet genau dieses Pad um: Conga ↔ Tom (Low/Mid/Hi), Rimshot ↔ Claves, Clap ↔ Maracas. Bleibt so, bis du wieder umschaltest. Start: Pad 4–6 = Congas, Pad 7–8 = Rimshot/Clap. | Tom/Conga, Rimshot/Claves und Clap/Maracas teilen sich je eine Stimme: Spielt das Pattern auf demselben 16tel das Gegenstück, klingt nur eins von beiden. |
+| Pads aufnehmen | Aufnahme an (**SHIFT + TAP**), dann Pads spielen | Schläge und Wirbel werden ins Pattern geschrieben. Pad 4–8 spielen, was eingestellt ist. |
 | Mit Accent | **Step 1 halten** + Pads | Der Accent gilt beim 808-Schaltkreis für den ganzen Schlag, also auch für Pattern-Instrumente auf diesem 16tel. |
 | Mute-Szenen | **Step 13–16** | wie in der Pattern-Ebene (abrufen, speichern, bearbeiten, CLEAR + Szene = löschen) |
 | Fill-In wählen | **SHIFT + Step 13–16** | |
 
-Anzeige: Gehaltene Pads und gerade gespielte Instrumente leuchten. Die **Conga-LEDs** (LC, MC, HC, CL, MA) zeigen, welche Gruppe Pad 4–8 spielt: an = Congas/Claves/Maracas, aus = Toms/Rimshot/Clap. Mute-Szenen mit Inhalt leuchten, leere blitzen alle 2 Sekunden kurz auf. Mit gehaltenem SHIFT zeigt 13–16 den gewählten Fill-In. Steps setzen geht in PERFORM nur über STEPS SETZEN (I/F-VAR auf A).
+Anzeige: Gehaltene Pads und gerade gespielte Instrumente leuchten. Die **Conga-LEDs** (LC, MC, HC, CL, MA) zeigen pro Pad 4–8, was es spielt: an = Conga/Claves/Maracas, aus = Tom/Rimshot/Clap. Mute-Szenen mit Inhalt leuchten, leere bleiben dunkel. In dieser Ebene hat ein SHIFT-Klick keine Funktion. Mit gehaltenem SHIFT zeigt 13–16 den gewählten Fill-In. Steps setzen geht in PERFORM nur über STEPS SETZEN (I/F-VAR auf A).
 
 | Funktion | Tasten | Hinweis |
 |---|---|---|
@@ -117,10 +117,10 @@ An der LED **B** bei BASIC-VAR (und der PLAY-LED) siehst du, dass die Pattern-Eb
 |---|---|---|
 | Pattern wählen | **Step 1–12** | beendet eine Kette |
 | Kette | **Pattern halten + zweites Pattern drücken** | spielt vom ersten bis zum zweiten Pattern im Kreis, nur in PERFORM |
-| Mute-Szene abrufen | **Step 13–16 drücken** | sofort beim Drücken. Eine leere Szene ändert nichts (alle Mutes aus: Instrument 1). |
-| Neue Szene speichern | **leere Szene 1 s halten** | Deine aktuellen Mutes werden übernommen (der Step blinkt schnell). Solange du hältst, kannst du weitere muten oder entmuten. Gespeichert wird beim Loslassen. |
+| Mute-Szene abrufen | **Step 13–16 drücken** | sofort beim Drücken. Eine **leere** Szene schaltet alle Mutes (und Solo) aus und bleibt leer und dunkel. |
+| Neue Szene speichern | **leere Szene halten + Instrumente muten** | Beim Drücken sind alle Mutes aus; was du beim Halten mutest, wird beim Loslassen gespeichert (der Step blinkt schnell). Danach leuchtet die Szene. |
 | Gespeicherte Szene bearbeiten | **Szene halten + Instrumente muten/entmuten** | Beim Loslassen wird gespeichert, was du dann hörst. Nimmst du alle Mutes heraus, ist die Szene danach leer. Halten ohne etwas zu ändern speichert nichts. |
-| Mute-Szene löschen | **CLEAR halten + Step 13–16** | Danach ist sie leer und kann neu gespeichert werden. Leere Szenen blitzen in I/F-VAR B alle 2 s auf. |
+| Mute-Szene löschen | **CLEAR halten + Step 13–16** | Danach ist sie leer und kann neu gespeichert werden. Leere Szenen sind dunkel. |
 | Fill-In wählen (auch während es läuft) | **SHIFT halten + Step 13–16** | Bei gehaltenem SHIFT leuchtet der gewählte Fill wie ein Pattern. TAP spielt ihn im nächsten Takt. |
 | Pattern kopieren | **SHIFT halten + Quelle**, dann **SHIFT halten + Ziel** | Quelle blinkt; Bankwechsel dazwischen erlaubt; Quelle nochmal = Abbruch |
 | Pattern löschen | **CLEAR halten + Pattern zweimal drücken** | |
@@ -129,8 +129,7 @@ An der LED **B** bei BASIC-VAR (und der PLAY-LED) siehst du, dass die Pattern-Eb
 
 | Funktion | Tasten | Hinweis |
 |---|---|---|
-| Aufnahme an/aus | **I/F-VAR halten + TAP** | COMPOSE-LED blinkt |
-| Aufnahme halten | **SHIFT + TAP halten** (Sequencer läuft) | Alles, was du dabei spielst, wird auf die 16tel gerundet ins Pattern geschrieben: Pads und Wirbel (I/F-VAR auf B) und die Instrument-Tasten (Taste 2–12; Congas, Claves und Maracas über die Pads). Am besten erst SHIFT, dann TAP drücken. Spielst du nichts, ist es beim Loslassen ein Reload. |
+| Aufnahme an/aus | **SHIFT + TAP** (einmal = an, nochmal = aus) | Die LEDs **A und B bei I/F-VAR blinken abwechselnd im Beat**, die COMPOSE-LED blinkt. Aufgenommen wird, solange der Sequencer läuft: Pads und Wirbel (I/F-VAR auf B), Instrument-Tasten (Taste 2–12) und MIDI-Noten, auf die 16tel gerundet. |
 | Einspielen | **Instrument 1–12** oder die Pads | gerundet auf den nächsten 16tel; während der Aufnahme spielen die Instrument-Tasten immer, egal welche Ebene |
 
 Gespeichert wird **immer automatisch am Taktende**.
@@ -139,7 +138,7 @@ Gespeichert wird **immer automatisch am Taktende**.
 
 ## EDIT
 
-Steps setzen, löschen und Odds/Ratchets einstellen geht in EDIT, **während der Sequencer läuft**. Bei Stop wählen die Step-Tasten Patterns.
+Steps setzen, löschen und Odds/Ratchets einstellen geht in EDIT **auch bei gestopptem Sequencer**. Patterns wählst du über die Pattern-Ebene (BASIC-VAR klicken). Bei Stop wird 1 s nach der letzten Änderung gespeichert.
 
 | Funktion | Tasten | Hinweis |
 |---|---|---|
@@ -179,7 +178,7 @@ Die **PRE-SCALE-LEDs 1–4 zählen die Durchläufe** des Patterns, solange es l�
 
 Alles auf dem eingestellten MIDI-Kanal der 880 (EDIT, gestoppt: SHIFT + I/F-VAR halten + Step 1–16).
 
-**Noten** spielen die Instrumente – auch während der Sequencer läuft. Dann klingen sie wie die Pads: sofort, wenn das aktuelle 16tel gerade gespielt hat, sonst auf dem nächsten 16tel. Gemutete Instrumente spielen trotzdem. Velocity über 64 = Accent. Ist die Aufnahme an (I/F-VAR + TAP oder SHIFT + TAP gehalten), werden die Noten aufgenommen.
+**Noten** spielen die Instrumente – auch während der Sequencer läuft. Dann klingen sie wie die Pads: sofort, wenn das aktuelle 16tel gerade gespielt hat, sonst auf dem nächsten 16tel. Gemutete Instrumente spielen trotzdem. Velocity über 64 = Accent. Ist die Aufnahme an (SHIFT + TAP), werden die Noten aufgenommen.
 
 | Instrument | Note | General-MIDI-Note |
 |---|---|---|

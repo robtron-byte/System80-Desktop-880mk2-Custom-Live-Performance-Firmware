@@ -12,7 +12,7 @@ Rückweg jederzeit: [Original-Firmware aufspielen](UPDATE-ANLEITUNG.md#wenn-etwa
 - [ ] A6 Neue Firmware aktiv: MODE schaltet MANUAL PLAY → 1st PART → MANUAL PLAY (ohne 2nd PART).
 
 ## B. EDIT
-- [ ] B1 Steps setzen/löschen, Accent, Instrument wählen (Tom/Conga umschalten).
+- [ ] B1 Steps setzen/löschen, Accent, Instrument wählen (Tom/Conga umschalten) – auch bei gestopptem Sequencer (wird 1 s später gespeichert).
 - [ ] B2 TAP-Einspielen landet auf dem erwarteten Step (knapp davor und knapp danach probieren), auch im gerade spielenden anderen Part.
 - [ ] B3 CLEAR klicken löscht nur das Instrument und nur im aktuellen Part, CLEAR zweimal das ganze Pattern.
 - [ ] B4 Länge: CLEAR + Step. SHIFT + MODE: 2nd PART ist eine Kopie, ohne Änderung wieder raus = weg. Mit Änderung: MODE schaltet danach PERFORM → 1st → 2nd → PERFORM.
@@ -24,11 +24,11 @@ Rückweg jederzeit: [Original-Firmware aufspielen](UPDATE-ANLEITUNG.md#wenn-etwa
 - [ ] C1 MODE mehrfach während des Spielens: Pattern und Takt ändern sich **nicht**.
 - [ ] C2 BASIC-VAR klicken, Step 1–12: Pattern wechselt am Pattern-Ende.
 - [ ] C3 BASIC-VAR halten + Step: Bank wechselt.
-- [ ] C4 SHIFT + TAP kurz (Reload) bringt das Pattern auf den Stand beim Auswählen. SHIFT + TAP halten und dabei Pads/Instrument-Tasten spielen nimmt auf, ohne Reload.
+- [ ] C4 I/F-VAR + TAP (Reload) bringt das Pattern auf den Stand beim Auswählen, in EDIT und PERFORM. SHIFT + TAP schaltet die Aufnahme ein/aus; dabei blinken A/B bei I/F-VAR abwechselnd im Beat.
 
 ## D. PERFORM
 - [ ] D1 Instrument 2–12 muten sofort, Instrument 1 hebt alles auf, CLEAR + Instrument = Solo.
-- [ ] D2 Instrument-Tasten muten in A und B; nur A + STEPS SETZEN wählt Instrumente. I/F-VAR klicken → B: Step 2–12 spielen BD…CH, gehalten als 16tel-Wirbel im Takt; Step 1 halten = Accent; SHIFT-Klick schaltet Pad 4–8 auf Congas/Claves/Maracas und zurück (Conga-LEDs an/aus), SHIFT + Step 4–8 spielt kurz die anderen; Step 13–16 = Mute-Szenen (siehe D6); gespeicherte leuchten, leere blitzen alle 2 s. SHIFT + TAP halten und Pads spielen: Schläge landen im Pattern. Zurück auf A (MUTE): SHIFT klicken → Steps setzen.
+- [ ] D2 Instrument-Tasten muten in A und B; nur A + STEPS SETZEN wählt Instrumente. I/F-VAR klicken → B: Step 2–12 spielen BD…CH, gehalten als 16tel-Wirbel im Takt; Step 1 halten = Accent; Pad 4–6 starten als Congas; SHIFT + Instrument-Taste 4–8 schaltet das jeweilige Pad um (Conga-LED an/aus); Step 13–16 = Mute-Szenen (siehe D6); gespeicherte leuchten, leere sind dunkel. SHIFT + TAP (Aufnahme an) und Pads spielen: Schläge landen im Pattern. Zurück auf A (MUTE): SHIFT klicken → Steps setzen.
 - [ ] D3 Step-Loop: ein Step gehalten wiederholt 16tel, mehrere laufen nacheinander, Loslassen läuft nahtlos weiter.
 - [ ] D4 TAP spielt ein Fill (Fill-Pattern 13–16 vorher in EDIT gewählt/programmiert; beim Bearbeiten blinkt dessen Step).
 - [ ] D5 Pattern-Kette: Pattern halten + zweites drücken.
@@ -36,9 +36,9 @@ Rückweg jederzeit: [Original-Firmware aufspielen](UPDATE-ANLEITUNG.md#wenn-etwa
 - [ ] M2 CC 20–30 mutet/entmutet (Tom + Conga zusammen), CC 31 hebt alle auf, CC 40–50 Solo an/aus, CC 60 Fill, CC 61–64 Szenen, CC 65 Reload.
 - [ ] M3 MIDI-Monitor am MIDI-Out: Mute/Solo am Gerät ändern → CC 20–30 / 40–50 kommen einmal; CC 119 senden → alle 22 CCs kommen; MIDI-Clock bleibt dabei stabil.
 - [ ] M4 Als MIDI-Slave: Continue vom Master startet die 880.
-- [ ] D6 Mute-Szenen wechseln sofort beim Drücken (auch nach Aus/Ein). Leere Szene 1 s halten speichert die aktuellen Mutes; gespeicherte Szene halten + muten ändert sie; halten ohne Änderung speichert nichts; CLEAR + Szene löscht. CLEAR + Szene löscht sie. SHIFT + Step 13–16 wählt den Fill-In.
+- [ ] D6 Mute-Szenen wechseln sofort beim Drücken (auch nach Aus/Ein). Leere Szene drücken schaltet alle Mutes aus und bleibt dunkel; leere Szene halten + muten speichert (leuchtet dann); belegte halten + muten ändert sie; CLEAR + Szene löscht.
 - [ ] D7 Kopieren (SHIFT + Quelle, SHIFT + Ziel) und Löschen (CLEAR + Pattern 2×).
-- [ ] D8 Toms und Congas über die Pads (I/F-VAR B, SHIFT-Klick wechselt), auch beim Aufnehmen mit SHIFT + TAP.
+- [ ] D8 Toms/Congas pro Pad über SHIFT + Instrument-Taste 4–8 umschalten, LED zeigt es, Aufnahme nimmt die eingestellte Stimme.
 - [ ] D9 Aufnahme (I/F-VAR + TAP): Einspielen landet auf dem richtigen 16tel, kein Doppelschlag.
 - [ ] D10 Abspielrichtung: I/F-VAR + Step 13–16.
 

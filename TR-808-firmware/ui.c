@@ -1030,7 +1030,16 @@ static void update_loop(void) {
 }
 
 static void service_storage(void) {
-	if (!sequencer.START && flag.pattern_edit && storage_idle()) { //edits while stopped are stored right away
+	//edits while stopped are stored 1 s after the first change (several key presses = one EEPROM write)
+	static uint8_t edit_pending;
+	static uint16_t edit_t;
+	if (sequencer.START || !flag.pattern_edit) {
+		edit_pending = 0;
+	} else if (!edit_pending) {
+		edit_pending = 1;
+		edit_t = now_t;
+	} else if ((uint16_t)(now_t - edit_t) >= 100 && storage_idle()) {
+		edit_pending = 0;
 		flag.pattern_edit = 0;
 		start_write_current_pattern(sequencer.current_pattern, sequencer.pattern_bank);
 		attr_queue_current();

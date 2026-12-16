@@ -36,7 +36,7 @@ Key names used below:
   - An empty 2nd part is filled with a copy of the 1st part.
   - If you leave it without changes, the copy is discarded again.
 - **Autosave**: edits are saved at the end of the measure, in the background, without blocking the sequencer.
-- **Reload** (SHIFT + TAP): resets the pattern to how it was when it was selected.
+- **Reload** (I/F-VAR + TAP, in EDIT and PERFORM): resets the pattern to how it was when it was selected.
   - The backup is kept in the former song area of the EEPROM.
   - While running, the reload happens at the end of the measure.
 - **TAP write is rounded to the nearest 16th** (shuffle included) and is evaluated right away.
@@ -65,6 +65,7 @@ Key names used below:
   - The pattern format is unchanged, so 1.1.5 ignores the extra data.
 
 ### EDIT
+- **Steps, odds and ratchets can be edited while stopped**; patterns are selected via the pattern layer.
 - **CLEAR click** clears the selected instrument in the edited part. **CLEAR double click** clears the whole pattern.
 - **SHIFT + CLEAR** copies variation A to B, both parts, including odds and ratchets.
 - DIN reset on/off: SHIFT + step 8 while stopped.
@@ -80,25 +81,23 @@ Key names used below:
 - **Step loop**, TR-6S style: hold a step and it repeats in 16ths. Several held steps play in order. Releasing continues seamlessly.
 - **STEPS**: step keys set and clear steps of the selected instrument. Saved automatically.
 - **Pads** (layer B):
-  - Steps 2–12 play BD … CH. A SHIFT click switches pads 4–8 between toms/RS/CP and congas/claves/maracas; SHIFT + pad 4–8 plays the other set momentarily. The conga LEDs show the selected set.
+  - Steps 2–12 play BD … CH. Pads 4–8 default to congas (4–6) and RS/CP (7–8); SHIFT + instrument key 4–8 switches that pad tom ↔ conga / RS ↔ CL / CP ↔ MA (latched), the conga LEDs show it.
   - Holding a pad plays a **16th note repeat** in time.
   - Holding step 1 accents the hits.
   - Pads also play muted voices.
 - **Mute scenes**: steps 13–16, in layer B or in the pattern layer.
   - Press: recall.
-  - Hold an empty scene for 1 s: store the current mutes.
+  - An empty scene: press clears all mutes and stays empty (dark); hold it and mute voices to store a new scene.
   - Hold a stored scene and change mutes: edit it.
   - CLEAR + scene: delete it.
-  - In layer B, stored scenes are lit and empty ones flash every 2 s.
+  - In layer B, stored scenes are lit and empty ones stay dark.
 - **Fill**:
   - TAP plays the fill in the next measure.
   - SHIFT + step 13–16 selects the fill pattern, also while running.
   - While stopped, TAP toggles the intro.
 - **Live recording**:
-  - I/F-VAR + TAP toggles recording on and off.
-  - Holding **SHIFT + TAP** records everything played while held: pads, rolls and instrument keys.
-  - Hits are rounded to the nearest 16th.
-  - SHIFT + TAP without playing anything is a reload.
+  - SHIFT + TAP toggles recording on and off; while it runs the I/F-VAR LEDs A/B alternate in the beat.
+  - Everything played is recorded while running (pads, rolls, instrument keys, MIDI notes), rounded to the nearest 16th.
 
 ### MIDI
 - **Notes play while the sequencer runs**, like the pads: immediately if the current 16th has just played, otherwise on the next 16th.
