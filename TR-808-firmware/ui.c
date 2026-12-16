@@ -3,21 +3,21 @@
  * 880 Perform: key handling and LED rendering.
  *
  * Overview (see docs/BEDIENUNGSANLEITUNG.md):
- *   MODE                    EDIT <-> PERFORM (never changes the running pattern)
- *   I/F-VAR + MODE          EDIT: 1st <-> 2nd part (empty 2nd part is a copy of the 1st)
- *   SHIFT + MODE            PATTERN CLEAR (clear all: CLEAR held + TAP twice, version: SHIFT + TAP held)
- *   BASIC-VARIATION click   pattern layer on/off (steps 1-12 select the pattern)
+ *   MODE                    PERFORM -> 1st part -> 2nd part (if used) -> PERFORM (never changes the running pattern)
+ *   SHIFT + MODE            2nd part on (empty one = copy of the 1st) / back to the 1st part
+ *   BASIC-VARIATION click   pattern layer on/off (steps 1-12 select the pattern, 13-16 fills in EDIT)
  *   BASIC-VARIATION held    + step 1-12 selects the bank
  *   SHIFT + BASIC-VARIATION variation A -> AB -> B
  *   I/F-VAR + step 13-16    direction forward / reverse / ping-pong / random
- *   SHIFT + TAP             reload the pattern as it was when it was selected
+ *   I/F-VAR + TAP           reload the pattern as it was when it was selected
  *   (pre-scale is fixed to PRE-SCALE 3; its LEDs count the passes 1-4)
  *   SHIFT + CLEAR           EDIT: copy variation A to B
- *   EDIT:    steps set/clear, held step + TAP = ratchet, held step + SHIFT = odds,
+ *   EDIT:    steps set/clear (also stopped), held step + TAP = ratchet, held step + SHIFT = odds,
  *            TAP = tap write, CLEAR click = clear instrument, double click = clear pattern
- *   PERFORM: I/F-VAR click = instrument keys MUTE <-> SELECT, SHIFT click = step keys STEPS <-> LOOP,
- *            TAP = fill, I/F-VAR + TAP = record, I/F-VAR + inst 4-6 = toms, SHIFT + inst 4-8 = congas/CL/MA,
- *            pattern layer: hold + press = chain, 13-16 = mute scenes (SHIFT = store),
+ *   PERFORM: I/F-VAR click = step keys A (LOOP/STEPS) <-> B (pads + mute scenes), SHIFT click (A) = STEPS <-> LOOP,
+ *            TAP = fill, SHIFT + TAP = live recording on/off (I/F-VAR LEDs alternate in the beat),
+ *            B: SHIFT + inst 4-8 = that pad tom <-> conga (RS <-> CL, CP <-> MA), conga LEDs show it,
+ *            pattern layer: hold + press = chain, 13-16 = mute scenes, SHIFT + 13-16 = fill,
  *            SHIFT + source, SHIFT + target = copy, CLEAR + pattern twice = delete
  */
 #include <avr/io.h>
@@ -92,17 +92,14 @@ static uint8_t copy_src = NONE, copy_src_bank;
 static uint8_t del_armed = NONE;
 static uint16_t del_armed_t;
 static uint16_t prev_loop_mask = 0;
-static uint8_t tap_reload_armed, tap_fill; //PERFORM: SHIFT + TAP = reload on release unless something was recorded; fill set by this TAP press
-static uint16_t tap_arm_t;
-static uint8_t pad_conga; //PERFORM pads 4-8: 0 = LT/MT/HT/RS/CP, 1 = LC/MC/HC/CL/MA (SHIFT click in layer B)
+static uint8_t pad_conga = 0x07; //PERFORM pads 4-8, one bit each: 1 = LC/MC/HC/CL/MA, 0 = LT/MT/HT/RS/CP (default: congas, RS, CP)
 static uint8_t pad_inst[NUM_STEPS]; //PERFORM pads: voice of each pad (set on press, SHIFT = alternate voice)
 /* scene keys 13-16 (PERFORM: pattern layer or I/F-VAR on B):
- * press = recall right away (an empty scene changes nothing). CLEAR + scene = delete it.
- * mutes changed while it is held = the mutes you hear are stored into it on release;
- * an empty scene held for 1 s stores the current mutes. No mutes at all = the scene is empty. */
-static uint8_t scene_hold = NONE, scene_storing, scene_was_empty;
-static uint16_t scene_hold_t, scene_base;
-#define SCENE_HOLD_TICKS 100 //1 s
+ * press = recall right away; an empty scene switches all mutes off and stays empty (dark).
+ * mutes changed while it is held = the mutes you hear are stored into it on release (then it is lit);
+ * no mutes at all = the scene is empty. CLEAR + scene = delete it. (MIDI CC 61-64: an empty scene changes nothing) */
+static uint8_t scene_hold = NONE, scene_storing;
+static uint16_t scene_base;
 
 void ui_init(void) {
 	//Timer4: 10 ms tick (16 MHz / 1024 / 156), CTC mode set up in setup_clock()
@@ -265,15 +262,14 @@ static uint8_t inst_keys_select(void) {
 	return sequencer.inst_layer == INST_LAYER_MUTE && sequencer.step_layer == STEP_LAYER_STEPS && !sequencer.pattern_layer;
 }
 
-/* PERFORM: SHIFT + TAP held while running = everything played is recorded */
-static uint8_t rec_hold(void) {
-	return perform() && sequencer.START && sequencer.SHIFT && sequencer.TAP_HELD;
+/* PERFORM live recording (SHIFT + TAP toggles it): everything played is recorded while running */
+static uint8_t rec_on(void) {
+	return sequencer.recording && sequencer.START;
 }
 
 static void live_hit(uint8_t inst) {
 	if (inst != AC) trigger_live(inst, 0);
-	if ((sequencer.recording || rec_hold()) && sequencer.START) {
-		tap_reload_armed = 0; //recorded something: SHIFT + TAP is a recording, no reload
+	if (rec_on()) {
 		uint8_t part, step;
 		uint8_t d = locate_hit(&part, &step);
 		write_hit(part, step, inst);
@@ -289,17 +285,9 @@ static uint8_t pads_active(void) {
 }
 
 static void pad_press(uint8_t k) {
-	if (rec_hold()) tap_reload_armed = 0; //recording: SHIFT + TAP is no reload
 	if (k == 0) return; //accent pad: only while held
 	uint8_t d = k - 1;
-	if (k >= 3 && k <= 7) {
-		uint8_t alt = pad_conga;
-		if (sequencer.SHIFT && !sequencer.TAP_HELD) { //SHIFT + pad: the other voice (not while SHIFT + TAP records)
-			m_shift.used = 1;
-			alt ^= 1;
-		}
-		if (alt) d += SW_DRUM_OFFSET;
-	}
+	if (k >= 3 && k <= 7 && ((pad_conga >> (k - 3)) & 1)) d += SW_DRUM_OFFSET; //switched with SHIFT + instrument key 4-8
 	pad_inst[k] = d;
 	uint8_t vel = ((deb[4] | spi_previous_switch_data[4]) & 1) ? 127 : 0; //pad 1 held: accent
 	if (!sequencer.START) {
@@ -309,7 +297,7 @@ static void pad_press(uint8_t k) {
 	uint8_t part, step;
 	if (locate_hit(&part, &step) == TAP_CURRENT_SOUNDED) {
 		trigger_live(d, vel); //the step just played: sound now, repeats from the next step
-		if (rec_hold() && step <= sequencer.step_num[part]) { //recording: onto that step
+		if (rec_on() && step <= sequencer.step_num[part]) { //recording: onto that step
 			write_hit(part, step, d);
 			if (vel) write_hit(part, step, AC);
 		}
@@ -323,19 +311,7 @@ static void do_reload(void);
 static void update_pads(void) {
 	uint16_t mask = 0;
 	uint8_t acc = 0;
-	pad_record = pads_active() && rec_hold();
-	if (rec_hold() && tap_fill) { //TAP pressed before SHIFT: it is a recording, not a fill
-		flag.fill = 0;
-		tap_fill = 0;
-	}
-	if (!sequencer.TAP_HELD) {
-		tap_fill = 0;
-		//released without recording: reload (50 ms after the press at the earliest, so a bouncing contact is no release)
-		if (tap_reload_armed && (uint16_t)(now_t - tap_arm_t) >= 5) {
-			tap_reload_armed = 0;
-			do_reload();
-		}
-	}
+	pad_record = pads_active() && rec_on();
 	if (pads_active() && sequencer.START) {
 		uint16_t held = deb[4] | ((uint16_t)deb[3] << 8);
 		for (uint8_t k = 1; k < BASIC_RHYTHM; k++) {
@@ -450,16 +426,12 @@ static void handle_tap(void) {
 		cycle_attr(1);
 		return;
 	}
-	if (sequencer.SHIFT && perform()) { //PERFORM: reload when TAP is released without playing anything
-		m_shift.used = 1;
-		tap_reload_armed = 1;
-		tap_arm_t = now_t;
-	} else if (sequencer.SHIFT) {
-		m_shift.used = 1;
-		do_reload();
-	} else if (sequencer.ALT && perform()) {
+	if (sequencer.ALT) { //I/F-VAR + TAP: reload (EDIT and PERFORM)
 		m_alt.used = 1;
-		sequencer.recording ^= 1;
+		do_reload();
+	} else if (sequencer.SHIFT) { //SHIFT + TAP: live recording on/off (PERFORM)
+		m_shift.used = 1;
+		if (perform()) sequencer.recording ^= 1;
 	} else if (IS_EDIT(sequencer.mode)) {
 		if (sequencer.CLEAR) {
 			m_clear.used = 1;
@@ -468,7 +440,6 @@ static void handle_tap(void) {
 		}
 	} else if (perform()) {
 		if (sequencer.START) {
-			if (!flag.fill) tap_fill = 1; //this press asked for the fill (a recording may take it back)
 			flag.fill = 1; //fill in the next measure
 		} else { //stopped: toggle intro
 			if (!flag.intro) {
@@ -517,10 +488,13 @@ static void handle_inst_keys(void) {
 		uint8_t k = i - INST_AC_1_SW; //0 = AC (key 1) ... 11 = CH (key 12)
 		uint8_t d = k - 1; //drum index for k >= 1
 		if (perform()) {
-			if (sequencer.CLEAR && k >= 1) {
+			if (pads_active() && sequencer.SHIFT && k >= 3 && k <= 7) { //layer B: SHIFT + key 4-8 switches that pad tom <-> conga (RS <-> CL, CP <-> MA)
+				m_shift.used = 1;
+				pad_conga ^= 1u << (k - 3);
+			} else if (sequencer.CLEAR && k >= 1) {
 				m_clear.used = 1;
 				solo_toggle(d);
-			} else if ((sequencer.recording || rec_hold()) && sequencer.START && scene_hold == NONE) {
+			} else if (rec_on() && scene_hold == NONE) {
 				live_hit(k == 0 ? AC : d);
 			} else if (!inst_keys_select() || scene_hold != NONE) { //scene held: always mute keys
 				if (k == 0) {
@@ -590,9 +564,8 @@ static void scene_service(void) {
 	uint16_t steps = deb[4] | ((uint16_t)deb[3] << 8);
 	uint8_t held = ((steps >> scene_hold) & 1) || ((raw_steps() >> scene_hold) & 1);
 	if (held) {
-		if (!scene_storing && (mute_mask() != scene_base
-			|| (scene_was_empty && (uint16_t)(now_t - scene_hold_t) >= SCENE_HOLD_TICKS))) {
-			scene_storing = 1; //store on release (the step blinks fast)
+		if (!scene_storing && mute_mask() != scene_base) {
+			scene_storing = 1; //mutes changed while held: store on release (the step blinks fast)
 		}
 		return;
 	}
@@ -613,10 +586,12 @@ static void scene_press(uint8_t k) {
 		return;
 	}
 	scene_hold = k;
-	scene_hold_t = now_t;
 	scene_storing = 0;
-	scene_was_empty = mute_scene[n] == 0xFFFF;
-	recall_scene(n); //recall right away (an empty scene changes nothing)
+	if (mute_scene[n] == 0xFFFF) {
+		apply_mutes(0); //empty scene: all mutes off, it stays empty
+	} else {
+		recall_scene(n); //recall right away
+	}
 	scene_base = mute_mask();
 }
 
@@ -647,8 +622,7 @@ void ui_midi_note(uint8_t d, uint8_t velocity) {
 	}
 	uint8_t part, step;
 	uint8_t where = locate_hit(&part, &step);
-	if (sequencer.recording || rec_hold()) { //recording: write it to that step (with accent), sound it now
-		tap_reload_armed = 0;
+	if (sequencer.recording) { //recording: write it to that step (with accent), sound it now
 		trigger_live(d, velocity);
 		if (step <= sequencer.step_num[part] && sequencer.step_num[part] <= 15) {
 			write_hit(part, step, d);
@@ -958,8 +932,7 @@ static void handle_step_keys(void) {
 						flag.pattern_edit = 1;
 					}
 				} else {
-					if (k >= BASIC_RHYTHM) sequencer.current_intro_fill = k;
-					pattern_request(k, sequencer.new_bank);
+					edit_step_press(k); //stopped: set/clear steps too (patterns: pattern layer)
 				}
 			}
 		} else if (pads_active()) { //PERFORM, I/F-VAR on B: pads and mute scenes
@@ -1015,7 +988,7 @@ static void handle_shift_clear(void) {
 static void handle_clicks(void) {
 	if (clicked(&m_shift)) {
 		if (pads_active()) {
-			pad_conga ^= 1; //layer B: pads 4-8 toms <-> congas
+			//layer B: no function (pads 4-8 switch with SHIFT + instrument key)
 		} else if (perform() && !sequencer.pattern_layer) {
 			sequencer.step_layer ^= 1;
 			sequencer.loop_mask = 0;
@@ -1132,13 +1105,13 @@ static void render_steps(uint8_t blink, uint8_t fast) {
 			m |= 1u << sequencer.current_intro_fill;
 		} else {
 			for (uint8_t n = 0; n < 4; n++) {
-				if (mute_scene[n] != 0xFFFF || (now_t % 200) < 8) m |= 1u << (BASIC_RHYTHM + n);
+				if (mute_scene[n] != 0xFFFF) m |= 1u << (BASIC_RHYTHM + n); //stored scenes lit, empty ones dark
 			}
 		}
 		if (scene_hold != NONE && scene_storing) {
 			if (fast) m |= (1u << scene_hold); else m &= ~(1u << scene_hold);
 		}
-	} else if (sequencer.pattern_layer || !sequencer.START) {
+	} else if (sequencer.pattern_layer || (!sequencer.START && !IS_EDIT(sequencer.mode))) {
 		//pattern display
 		if (sequencer.chain_active && perform()) {
 			uint8_t lo = sequencer.chain_start < sequencer.chain_end ? sequencer.chain_start : sequencer.chain_end;
@@ -1151,7 +1124,6 @@ static void render_steps(uint8_t blink, uint8_t fast) {
 				if (blink) m |= 1u << sequencer.new_pattern; //pending pattern blinks
 			}
 		}
-		if (!sequencer.START && !sequencer.pattern_layer && !blink && IS_EDIT(sequencer.mode)) m &= ~(1u << sequencer.current_pattern);
 		if (perform() && (!sequencer.pattern_layer || sequencer.SHIFT)) m |= (1u << sequencer.current_intro_fill); //pattern layer: SHIFT shows the fill
 		if (!perform() && sequencer.pattern_layer) m |= (1u << sequencer.current_intro_fill);
 		if (copy_src != NONE && copy_src_bank == sequencer.new_bank) {
@@ -1183,7 +1155,7 @@ static void render_pad_set(void) {
 	if (!pads_active()) return;
 	const uint8_t conga_leds[5] = {LC_LED, MC_LED, HC_LED, CL_LED, MA_LED};
 	for (uint8_t i = 0; i < 5; i++) {
-		if (pad_conga) turn_on(conga_leds[i]); else turn_off(conga_leds[i]);
+		if ((pad_conga >> i) & 1) turn_on(conga_leds[i]); else turn_off(conga_leds[i]);
 	}
 }
 
@@ -1225,6 +1197,7 @@ static void render_mode_leds(uint8_t blink, uint8_t fast) {
 
 	//I/F-VAR LEDs: PERFORM = instrument layer (A = MUTE, B = SELECT), EDIT = intro/fill variation
 	uint8_t b = perform() ? (sequencer.inst_layer == INST_LAYER_SELECT) : sequencer.intro_fill_var;
+	if (perform() && sequencer.recording) b = sequencer.START ? (clock.beat_counter >= 2) : !blink; //recording: A/B alternate in the beat
 	if (b) { turn_off(IF_VAR_A_LED); turn_on(IF_VAR_B_LED); } else { turn_on(IF_VAR_A_LED); turn_off(IF_VAR_B_LED); }
 
 	//part LEDs
